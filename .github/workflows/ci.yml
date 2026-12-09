@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, expansao]
   pull_request:
 
 # Cancela execuções antigas da mesma branch/PR quando chega um commit novo.
