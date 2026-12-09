@@ -37,6 +37,9 @@ python scripts/coleta/pipeline.py
 python scripts/baixar_encoder.py
 python scripts/treinar_classificador.py
 
+# banco local (SQLite + sqlite-vec) a partir da base versionada; a coleta também o atualiza
+python scripts/coleta/banco.py
+
 # (opcional) regenerar a ponte pt->en da busca; só se a base mudar. Exige nltk e o omw-2.0
 python scripts/gerar_glossario.py
 
