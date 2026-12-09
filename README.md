@@ -6,6 +6,9 @@ Chatbot acadêmico que recomenda **artigos científicos de uma base curada** e s
 quando não há registro confiável. Projeto da disciplina de Inteligência Artificial (A3
 Projeto Integrador, 40 pontos), de 10/10 a 05/12/2026.
 
+> **Expansão (branch `expansao`):** o projeto passa a prever respostas geradas por um modelo
+> local, com fontes. As regras "sem LLM" descritas abaixo valem para a versão entregue na A3.
+
 - Sem LLM e sem serviço de IA pronto: o classificador de intenções e a recuperação são
   treinados/implementados pela equipe (requisito R3 do enunciado).
 - Toda resposta aponta para um registro real da base, com DOI ou link verificado.
@@ -153,7 +156,7 @@ ArticleMeta**, **Europe PMC**, **DOAJ** (indexação e assunto do periódico, e 
 artigos em Computação) e **NLM Catalog** (MEDLINE). Nenhuma exige chave de API; nada é
 consultado em tempo de conversa.
 
-Recorte: **2016–2026** (10 anos contados de 21/10/2026), idiomas **pt/en**, licenças
+Recorte: **de 2016 até o ano corrente** (a base versionada foi coletada em 2026), idiomas **pt/en**, licenças
 **CC-BY e CC0** (SA/NC/ND ficam de fora), **8 sementes por área**, cota de **75 artigos por
 semente** e **600 por área** (meta de ~3000), em Ciência da Computação, Odontologia,
 Psicologia, Medicina e Biologia. Crossref e Europe PMC não ordenam por data e a validação

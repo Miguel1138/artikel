@@ -1,4 +1,5 @@
 """Parâmetros da coleta do Marco 2. Altere aqui, não nos clientes."""
+from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -10,9 +11,14 @@ ARQ_RELATORIO = RAIZ / "data" / "relatorio_coleta.md"
 MAILTO = ""  # opcional: e-mail de contato (polite pool do Crossref). Não é chave.
 
 # --- Recorte -----------------------------------------------------------
-# Janela de 10 anos contados a partir de 21/10/2026, no nível de ano (as APIs filtram por
-# ano de publicação). A base de 246 artigos em 2020–2026 dava underfitting.
-ANO_INICIO, ANO_FIM = 2016, 2026
+# De 2016 até o ano corrente, no nível de ano (as APIs filtram por ano de publicação).
+# O início é fixo: avançá-lo faria a recoleta descartar artigos que já estão na base.
+def ano_fim(hoje: date | None = None) -> int:
+    """Último ano do recorte: o ano corrente, para a coleta não envelhecer na virada do ano."""
+    return (hoje or date.today()).year
+
+
+ANO_INICIO, ANO_FIM = 2016, ano_fim()
 IDIOMAS = {"pt", "en"}
 ARTIGOS_POR_SEMENTE = 75          # 8 sementes x 75 = 600 por área, ~3000 na base
 CANDIDATOS_POR_CONSULTA = 500     # margem para os filtros (o fora_do_tema descarta a maioria)
