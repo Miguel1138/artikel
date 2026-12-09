@@ -6,6 +6,8 @@ Saídas: data/knowledge_base.json, data/periodicos.json, data/relatorio_coleta.m
 import json
 from collections import Counter, defaultdict
 
+import requests
+
 import crossref
 import doaj
 import europepmc
@@ -265,14 +267,19 @@ def selecionar_area(area, vistos, funil, scielo_por_issn, periodicos):
         for reg in intercalar_anos(candidatos.values()):   # valida só até preencher a cota
             if len(aceitos) >= cota:
                 break
-            if not enriquecer(reg):
-                f["doi_inexistente"] += 1
+            try:
+                if not enriquecer(reg):
+                    f["doi_inexistente"] += 1
+                    continue
+                motivo = filtro_basico(reg)
+                if motivo:
+                    f[f"{motivo}_pos_crossref"] += 1
+                    continue
+                ind, dados_doaj = indexacao(reg, scielo_por_issn)
+            except (requests.RequestException, RuntimeError) as erro:
+                f["erro_de_rede"] += 1
+                print(f"AVISO: falha ao validar {reg['doi']}: {erro}")
                 continue
-            motivo = filtro_basico(reg)
-            if motivo:
-                f[f"{motivo}_pos_crossref"] += 1
-                continue
-            ind, dados_doaj = indexacao(reg, scielo_por_issn)
             if not ind:
                 f["periodico_nao_indexado"] += 1
                 continue
@@ -296,7 +303,7 @@ def selecionar_area(area, vistos, funil, scielo_por_issn, periodicos):
 
 
 # ======================= Load ==========================================
-def relatorio(base, funil):
+def relatorio(base, funil, resumo=None):
     """Relatório de coleta (Marco 2): volume, recorte, licenças e o funil de descartes.
 
     As pendências 2 e 3 do documento unificado pedem que a licença de cada fonte fique
@@ -310,6 +317,15 @@ def relatorio(base, funil):
                           ("Licença", "licenca")):
         contagem = Counter(a.get(campo) for a in base)
         linhas.append(f"**{rotulo}:** " + ", ".join(f"{k} {v}" for k, v in contagem.items()))
+
+    if resumo:
+        linhas += ["", "## Resultado desta execução", ""]
+        for area, r in resumo.items():
+            if r.get("erro"):
+                linhas.append(f"- **{area}**: FALHOU ({r['erro']}); {r['mantidos']} artigos mantidos")
+            else:
+                linhas.append(f"- **{area}**: " + ", ".join(f"{k} {v}" for k, v in r.items()
+                                                           if k != "erro"))
 
     linhas += ["", "## Licença por fonte", "",
                "Cada fonte de metadados só entra com licença registrada como CC-BY ou CC0 "
@@ -343,29 +359,52 @@ def relatorio(base, funil):
     return "\n".join(linhas)
 
 
-def carregar(artigos, periodicos, funil, arquivos=None):
+def carregar(artigos, periodicos, funil, arquivos=None, resumo=None):
     """Grava as três saídas do Load. `arquivos` permite redirecionar para teste."""
     arq_base, arq_periodicos, arq_relatorio = arquivos or (ARQ_BASE, ARQ_PERIODICOS, ARQ_RELATORIO)
     data, base = hoje(), []
     for n, reg in enumerate(artigos, 1):
-        reg.update(id=f"art_{n:03d}", data_coleta=data)
+        # `data_coleta` vira o "Acesso em" da ABNT: quem não voltou nesta execução mantém a sua.
+        reg.update(id=f"art_{n:03d}", data_coleta=reg.get("data_coleta") or data)
         base.append({c: reg.get(c) for c in CAMPOS})   # descarta campos internos (_data)
     arq_base.write_text(json.dumps(base, ensure_ascii=False, indent=2), encoding="utf-8")
     arq_periodicos.write_text(json.dumps(list(periodicos.values()), ensure_ascii=False, indent=2),
                               encoding="utf-8")
-    arq_relatorio.write_text(relatorio(base, funil), encoding="utf-8")
+    arq_relatorio.write_text(relatorio(base, funil, resumo), encoding="utf-8")
     print(f"{len(base)} artigos e {len(periodicos)} periódicos gravados.")
 
 
 def base_da_area(regs, areas):
-    """Separa a base gravada em (registros de outras áreas, registros por área alvo).
-
-    A área que vai rodar sai do merge e é recolhida do zero — se ficasse em `vistos`, os
-    próprios DOIs dela bloqueariam a recoleta.
-    """
+    """Separa a base gravada em (registros de outras áreas, registros por área alvo)."""
     outras = [r for r in regs if r.get("area") not in areas]
     anteriores = {area: [r for r in regs if r.get("area") == area] for area in areas}
     return outras, anteriores
+
+
+def inserir_ou_atualizar(anteriores, coletados):
+    """Junta, por DOI, o que já estava na base com o que a coleta trouxe. Nada é removido.
+
+    Valor novo prevalece; campo que veio vazio mantém o antigo.
+    """
+    indice = {a["doi"]: a for a in anteriores if a.get("doi")}
+    contagem = {"entraram": 0, "atualizados": 0, "sem_mudanca": 0, "mantidos": 0}
+    saida = [recuperar_interno(a) for a in anteriores if not a.get("doi")]
+    contagem["mantidos"] = len(saida)
+
+    for novo in coletados:
+        antigo = indice.pop(novo.get("doi"), None)
+        if antigo is None:
+            contagem["entraram"] += 1
+        else:
+            mesclar(novo, {k: v for k, v in antigo.items() if k not in ("id", "data_coleta")})
+            mudou = any(novo.get(c) != antigo.get(c) for c in CAMPOS
+                        if c not in ("id", "data_coleta"))
+            contagem["atualizados" if mudou else "sem_mudanca"] += 1
+        saida.append(novo)
+
+    contagem["mantidos"] += len(indice)
+    saida += [recuperar_interno(a) for a in indice.values()]
+    return saida, contagem
 
 
 def main(areas=None, arquivos=None, coletar=None):
@@ -375,9 +414,9 @@ def main(areas=None, arquivos=None, coletar=None):
     saídas das áreas já rodadas são preservadas (merge por DOI), porque a coleta completa
     pode levar bastante tempo e não deve ser perdida no meio.
 
-    Re-rodar uma área **recoleta** essa área e substitui o que estava na base. Se a
-    recoleta não trouxer nada, a versão anterior é mantida: sem essa guarda, uma rodada
-    que falha (API fora do ar, filtro mudado) apaga a área silenciosamente.
+    Re-rodar uma área **insere ou atualiza por DOI**: artigo que não voltar (API fora do
+    ar, filtro mudado, coleta parcial) continua na base. Uma área que falha não interrompe
+    as outras. Devolve o resumo por área; área que falhou traz a chave `erro`.
 
     `arquivos` e `coletar` existem para o teste do merge
     (`tests/test_pipeline_coleta.py`) rodar sem rede e sem tocar em `data/`.
@@ -403,30 +442,42 @@ def main(areas=None, arquivos=None, coletar=None):
     coletar = coletar or selecionar_area
     vistos, periodicos, funil = set(), {}, defaultdict(Counter)
 
-    # Estado inicial: o que já está gravado entra no merge; a área que vai rodar sai e é
-    # recolhida do zero.
+    # Estado inicial: tudo o que já está gravado fica; a coleta só insere ou atualiza.
     artigos: list[dict] = []
     anteriores: dict[str, list[dict]] = {}
     if arq_base.exists():
         base = json.loads(arq_base.read_text(encoding="utf-8"))
         artigos, anteriores = base_da_area(base, areas)
-        vistos = {a["doi"] for a in artigos if a.get("doi")}
     if arq_periodicos.exists():
         for p in json.loads(arq_periodicos.read_text(encoding="utf-8")):
             chave = (p.get("issn") or [p.get("titulo")])[0]
             periodicos[chave] = p
 
+    resumo = {}
+    pendentes = dict(anteriores)
     for area in areas:
-        novos = coletar(area, vistos, funil, scielo_por_issn, periodicos)
-        antigos = anteriores.get(area) or []
-        if not novos and antigos:
-            print(f"AVISO: a recoleta de {area} não trouxe nenhum artigo; "
-                  f"mantendo os {len(antigos)} artigos que já estavam na base.")
-            # devolve os DOIs dos antigos, senão a mescla de outra área os veria como vistos
-            vistos -= {a["doi"] for a in antigos if a.get("doi")}
-            novos = [recuperar_interno(a) for a in antigos]
-        artigos += novos
-    carregar(ordenar(artigos), periodicos, funil, (arq_base, arq_periodicos, arq_relatorio))
+        antigos = pendentes.pop(area, [])
+        # Bloqueia os DOIs das outras áreas, inclusive das que ainda vão rodar. Os da própria
+        # área ficam livres para serem atualizados.
+        vistos = {a["doi"] for grupo in (artigos, *pendentes.values()) for a in grupo
+                  if a.get("doi")}
+        erro = None
+        try:
+            coletados = coletar(area, vistos, funil, scielo_por_issn, periodicos)
+        except Exception as e:   # uma fonte fora do ar não pode derrubar as outras áreas
+            coletados, erro = [], f"{type(e).__name__}: {e}".splitlines()[0]
+            print(f"ERRO: a coleta de {area} falhou, nada foi removido. {erro}")
+        juntos, contagem = inserir_ou_atualizar(antigos, coletados)
+        contagem["candidatos_com_falha"] = sum(
+            f.get("doi_inexistente", 0) + f.get("erro_de_rede", 0)
+            for chave, f in funil.items() if chave.startswith(f"{area} |"))
+        if erro:
+            contagem["erro"] = erro
+        resumo[area] = contagem
+        print(f"{area}: " + ", ".join(f"{k} {v}" for k, v in contagem.items()))
+        artigos += juntos
+    carregar(ordenar(artigos), periodicos, funil, (arq_base, arq_periodicos, arq_relatorio), resumo)
+    return resumo
 
 
 if __name__ == "__main__":
@@ -435,4 +486,5 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Coleta do Artikel (Marco 2)")
     ap.add_argument("--area", action="append", choices=list(SEMENTES),
                     help="roda só esta área (pode repetir); padrão: todas")
-    main(ap.parse_args().area)
+    # Código de saída 1 se alguma área falhou, para o agendador (n8n) poder alertar.
+    raise SystemExit(any("erro" in r for r in main(ap.parse_args().area).values()))
