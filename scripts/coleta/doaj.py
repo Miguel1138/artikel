@@ -12,7 +12,7 @@ from functools import lru_cache
 from urllib.parse import quote
 
 from comum import (get_json, ler_raw, limpar_texto, normalizar_doi, normalizar_idioma,
-                   normalizar_licenca, novo_registro, salvar_raw)
+                   normalizar_licenca, novo_registro, salvar_raw, slug)
 from config_coleta import ANO_FIM, ANO_INICIO, CANDIDATOS_POR_CONSULTA, LICENCAS_ACEITAS
 
 BASE = "https://doaj.org/api/search/journals/"   # a consulta vai no caminho da URL
@@ -152,18 +152,23 @@ def _indexar_por_issn(lista):
 
 
 def periodicos_computacao_cc():
-    """Periódicos do DOAJ de Ciência da Computação cujo cadastro tem licença aceita.
+    """Atalho para o assunto de Ciência da Computação."""
+    return periodicos_cc("Electronic computers. Computer science", "periodicos_computacao_cc")
 
-    Uma requisição cobre os 314 periódicos do assunto, em vez de uma consulta por artigo.
+
+def periodicos_cc(assunto, chave=None):
+    """Periódicos do DOAJ de um assunto cujo cadastro tem licença aceita.
+
+    Uma requisição cobre os periódicos do assunto, em vez de uma consulta por artigo.
     O resultado fica em cache e serve para filtrar (e licenciar) os artigos do DOAJ sem
     gastar centenas de chamadas.
     """
-    chave = "periodicos_computacao_cc"
+    chave = chave or f"periodicos_cc_{slug(assunto)}"
     cache = ler_raw("doaj", chave)
     if cache is not None:
         return _indexar_por_issn(cache)
 
-    consulta = 'bibjson.subject.term:"Electronic computers. Computer science"'
+    consulta = f'bibjson.subject.term:"{assunto}"'
     url = BASE + quote(consulta, safe="")
     dados = get_json(url, {"pageSize": 400}) or {}
     lista = []
