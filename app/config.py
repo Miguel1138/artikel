@@ -17,6 +17,7 @@ DIR_WEB = RAIZ / "web"
 ARQ_BASE = DIR_DATA / "knowledge_base.json"
 ARQ_PERIODICOS = DIR_DATA / "periodicos.json"
 ARQ_FAQ = DIR_DATA / "faq_busca.json"
+ARQ_CURSOS = DIR_DATA / "cursos.json"
 ARQ_GLOSSARIO = DIR_DATA / "glossario_pt_en.json"   # gerado por scripts/gerar_glossario.py
 ARQ_INTENTS = DIR_DATA / "intents.csv"
 ARQ_MODELO = DIR_MODELS / "intencoes.joblib"

@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 
 import requests
 
+import banco
 import crossref
 import doaj
 import europepmc
@@ -16,7 +17,7 @@ import scielo
 from comum import CAMPOS, VAZIO, hoje, lcc_da_area, salvar_raw, sem_acento
 from config_coleta import (ACEITAR_MEDLINE, ANO_FIM, ANO_INICIO, ARQ_BASE,
                            ARQ_PERIODICOS, ARQ_RELATORIO, ARTIGOS_POR_SEMENTE, DOAJ_ARTIGOS,
-                           FONTES_POR_AREA, IDIOMAS, LICENCAS_ACEITAS, SEMENTES)
+                           CURSOS, FONTES_POR_AREA, IDIOMAS, LICENCAS_ACEITAS, SEMENTES)
 
 STOP = {"de", "da", "do", "das", "dos", "em", "no", "na", "e", "a", "o",
         "the", "of", "in", "and", "for", "on"}
@@ -55,16 +56,18 @@ def _scielo_area(area):
 
 
 def _doaj_artigos(area):
-    """Artigos do DOAJ para a área (só Computação; ver `config_coleta.DOAJ_ARTIGOS`).
+    """Artigos do DOAJ para a área (as que têm `doaj_artigos` no cadastro de cursos).
 
-    A licença vem do cadastro do periódico (`doaj.periodicos_computacao_cc`): o Article
+    A licença vem do cadastro do periódico (`doaj.periodicos_cc`): o Article
     Search não a devolve, e sem ela o filtro do recorte descartaria todos os artigos.
     """
     consultas = DOAJ_ARTIGOS.get(area)
     if not consultas:
         return []
     if area not in _cache_doaj:
-        periodicos_cc = doaj.periodicos_computacao_cc()
+        periodicos_cc = {}
+        for assunto in sorted({item["assunto"] for item in consultas}):
+            periodicos_cc.update(doaj.periodicos_cc(assunto))
         registros = []
         for item in consultas:
             consulta = ('bibjson.title:"{termo}" AND bibjson.subject.term:"{assunto}" '
@@ -372,6 +375,8 @@ def carregar(artigos, periodicos, funil, arquivos=None, resumo=None):
                               encoding="utf-8")
     arq_relatorio.write_text(relatorio(base, funil, resumo), encoding="utf-8")
     print(f"{len(base)} artigos e {len(periodicos)} periódicos gravados.")
+    if arquivos is None or arquivos[0] == ARQ_BASE:   # teste não toca no banco
+        print(f"{banco.sincronizar()} artigos no banco.")
 
 
 def base_da_area(regs, areas):
@@ -486,5 +491,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Coleta do Artikel (Marco 2)")
     ap.add_argument("--area", action="append", choices=list(SEMENTES),
                     help="roda só esta área (pode repetir); padrão: todas")
+    ap.add_argument("--curso", action="append", choices=list(CURSOS),
+                    help="roda a área deste curso (pode repetir)")
+    args = ap.parse_args()
+    escolhidas = (args.area or []) + [CURSOS[c] for c in args.curso or []]
     # Código de saída 1 se alguma área falhou, para o agendador (n8n) poder alertar.
-    raise SystemExit(any("erro" in r for r in main(ap.parse_args().area).values()))
+    raise SystemExit(any("erro" in r for r in main(list(dict.fromkeys(escolhidas))).values()))

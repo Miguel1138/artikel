@@ -7,6 +7,7 @@ requests>=2.34.2
 # bruto); fica na lista porque é a biblioteca oficial da coleção e é usada em conferência
 # manual dos campos contra a coleção do Insomnia.
 xylose>=1.35.4
+sqlite-vec>=0.1.9     # banco local com busca vetorial (scripts/coleta/banco.py)
 
 # --- IA: classificador e recuperação -----------------------------------
 scikit-learn>=1.9.1
