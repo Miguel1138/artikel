@@ -170,10 +170,10 @@ Rodar uma área por vez (as saídas anteriores são preservadas):
 python scripts/coleta/pipeline.py --area odontologia
 ```
 
-> **Re-rodar é seguro.** Rodar de novo uma área **recoleta** essa área; se a recoleta não
-> trouxer nada, a versão anterior da área é mantida (com aviso no console) em vez de ser
-> apagada. O merge roda sem rede e tem teste de regressão em
-> `tests/test_pipeline_coleta.py`.
+> **Re-rodar é seguro.** A coleta **insere ou atualiza por DOI** e não remove artigos, então a
+> base pode passar da cota ao longo das execuções. O resultado de cada área sai em
+> `data/relatorio_coleta.md`, e o comando termina com código 1 se alguma área falhar. Testes em
+> `tests/test_pipeline_coleta.py` e `tests/test_coleta_incremental.py`.
 >
  > Para inspecionar o cache antes de rodar: `python scripts/diagnostico/_diag_cache.py`.
 
