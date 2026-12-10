@@ -26,6 +26,10 @@ venv\Scripts\activate            # Windows
 pip install -r requirements.txt
 ```
 
+O CI instala do `requirements.lock` (versões fixas, com hashes), não do `requirements.txt`. Depois
+de mudar o `requirements.txt`, regenere o lock com o `uv` instalado:
+`uv pip compile requirements.txt --universal --python-version 3.12 --generate-hashes -o requirements.lock`.
+
 ```bash
 # 1) base curada (Marco 2) — a coleta demora; o resultado fica versionado em data/
 python scripts/coleta/pipeline.py
@@ -226,7 +230,7 @@ garantia de adequação ao tema.
 2. Colher as assinaturas de aprovação do TAP (professor e gerente).
 3. Avisar o professor que a coleta usa APIs públicas só de leitura, fora do chatbot.
 
-As pendências técnicas do documento unificado (xylose no `requirements.txt`, atributos do
+As pendências técnicas do documento unificado (xylose, opcional fora do `requirements.txt`, atributos do
 xylose, filtro de data do ArticleMeta, `faq_busca.json` e `intents.csv`) estão resolvidas —
 o quadro de situação está no fim de [`docs/especificacao.md`](docs/especificacao.md). A
 lista completa do que segue aberto está em

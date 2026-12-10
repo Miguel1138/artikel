@@ -11,10 +11,11 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
+const { webcrypto } = require('node:crypto');
 
 const DIR = __dirname;
 const RAIZ = path.join(DIR, '..');
+const caminhoDoApp = path.join(DIR, 'app.js');
 let falhas = 0;
 const conferir = (rotulo, ok, detalhe = '') => {
   if (!ok) falhas += 1;
@@ -96,8 +97,17 @@ function montarAmbiente(respostas) {
     setTimeout,
     console,
   };
-  sandbox.globalThis = sandbox;
   return { raiz, documento, chamadas, sandbox };
+}
+
+/* Roda o app.js como módulo do Node. As globais do sandbox (document, window, fetch...)
+ * são definidas em globalThis; o cache é limpo para cada execução ser independente. */
+function executarApp(sandbox) {
+  for (const [chave, valor] of Object.entries(sandbox)) {
+    Object.defineProperty(globalThis, chave, { value: valor, configurable: true, writable: true });
+  }
+  delete require.cache[require.resolve(caminhoDoApp)];
+  require(caminhoDoApp);
 }
 
 /* ------------------------------------------------------------------ respostas */
@@ -134,15 +144,17 @@ async function main() {
   console.log('  index.html:', fs.existsSync(path.join(DIR, 'index.html')) ? 'encontrado' : 'AUSENTE');
   console.log('  estilo.css:', fs.existsSync(path.join(DIR, 'estilo.css')) ? 'encontrado' : 'AUSENTE');
 
-  // 1) Sintaxe
-  const codigo = fs.readFileSync(path.join(DIR, 'app.js'), 'utf-8');
+  // 1) Sintaxe e execução: o require do app.js roda o app com o DOM mínimo
+  const ambiente = montarAmbiente({ '/saude': SAUDE, '/chat': CHAT });
   try {
-    new vm.Script(codigo, { filename: 'app.js' });
-    conferir('app.js tem sintaxe válida', true);
+    executarApp(ambiente.sandbox);
   } catch (causa) {
-    conferir('app.js tem sintaxe válida', false, causa.message);
+    conferir('app.js tem sintaxe válida', !(causa instanceof SyntaxError), causa.message);
+    conferir('app.js roda sem exceção', false, causa.message);
     process.exit(1);
   }
+  conferir('app.js tem sintaxe válida', true);
+  conferir('app.js roda sem exceção', true);
 
   // 2) index.html aponta para o arquivo certo e nada de CDN
   const html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf-8');
@@ -150,17 +162,8 @@ async function main() {
   conferir('index.html tem o elemento #raiz', /id="raiz"/.test(html));
   conferir('index.html não depende de CDN', !/https?:\/\/[^"]*\.js/.test(html));
 
-  // 3) Executa o app com o DOM mínimo
-  const ambiente = montarAmbiente({ '/saude': SAUDE, '/chat': CHAT });
-  const contexto = vm.createContext(ambiente.sandbox);
-  try {
-    await vm.runInContext(codigo, contexto, { filename: 'app.js' });
-    await new Promise((r) => setTimeout(r, 30));   // deixa o /saude resolver
-  } catch (causa) {
-    conferir('app.js roda sem exceção', false, causa.message);
-    process.exit(1);
-  }
-  conferir('app.js roda sem exceção', true);
+  // 3) Espera a carga inicial (/saude) resolver
+  await new Promise((r) => setTimeout(r, 30));
 
   const todos = () => ambiente.raiz.procurar(() => true);
   const porTag = (tag) => todos().filter((n) => n.tagName === tag.toUpperCase());
@@ -212,7 +215,7 @@ async function main() {
     '/chat': { ...CHAT, tipo: 'abstencao', artigos: [], resposta: 'Ainda não tenho um registro verificado.',
                traco: { ...CHAT.traco, acao: 'abstencao', regra: 'intenção fora de escopo' } },
   });
-  await vm.runInContext(codigo, vm.createContext(abstencoes.sandbox), { filename: 'app.js' });
+  executarApp(abstencoes.sandbox);
   await new Promise((r) => setTimeout(r, 30));
   const campoAbst = abstencoes.raiz.procurar((n) => n.tagName === 'INPUT')[0];
   campoAbst.value = 'escreve minha introdução';   // o campo é lido no submit
@@ -233,7 +236,7 @@ async function main() {
                traco: { ...CHAT.traco, acao: 'esclarecimento', confianca_abaixo_do_limiar: true,
                         regra: 'confiança 0.45 entre 0.35 e 0.6: pergunta antes de agir' } },
   });
-  await vm.runInContext(codigo, vm.createContext(esclarecimento.sandbox), { filename: 'app.js' });
+  executarApp(esclarecimento.sandbox);
   await new Promise((r) => setTimeout(r, 30));
   const campoEsc = esclarecimento.raiz.procurar((n) => n.tagName === 'INPUT')[0];
   campoEsc.value = 'cárie';
@@ -258,10 +261,49 @@ async function main() {
   // 7) API fora do ar: precisa avisar, não ficar em branco
   const semApi = montarAmbiente({});
   semApi.sandbox.fetch = async () => { throw new Error('conexão recusada'); };
-  await vm.runInContext(codigo, vm.createContext(semApi.sandbox), { filename: 'app.js' });
+  executarApp(semApi.sandbox);
   await new Promise((r) => setTimeout(r, 30));
   conferir('avisa quando a API está fora do ar', semApi.raiz.textContent.includes('não consegui falar com a API'));
   conferir('mostra o comando para subir a API', semApi.raiz.textContent.includes('uvicorn main:app'));
+
+  // 8) ?api=: só vale se for da mesma origem ou de loopback; window.ARTIKEL_API tem precedência
+  const paginaCom = (search, janelaExtra) => {
+    const amb = montarAmbiente({ '/saude': SAUDE, '/chat': CHAT });
+    amb.sandbox.window = { ...janelaExtra };
+    amb.sandbox.location = { search, origin: 'https://interface.local:9000' };
+    return amb;
+  };
+  const urlsDe = async (amb) => {
+    executarApp(amb.sandbox);
+    await new Promise((r) => setTimeout(r, 30));
+    return amb.chamadas.map((c) => c.url);
+  };
+  const urlsEvil = await urlsDe(paginaCom('?api=https://evil.example', {}));
+  conferir('?api de outra origem é ignorado (usa a origem da página)',
+    urlsEvil.length > 0 && urlsEvil.every((u) => u.startsWith('https://interface.local:9000/')));
+  const urlsLocal = await urlsDe(paginaCom('?api=http://127.0.0.1:9000', {}));
+  conferir('?api de loopback é usado', urlsLocal.length > 0 && urlsLocal.every((u) => u.startsWith('http://127.0.0.1:9000/')));
+  const urlsJanela = await urlsDe(paginaCom('?api=http://127.0.0.1:9000', { ARTIKEL_API: 'http://127.0.0.1:8000' }));
+  conferir('window.ARTIKEL_API continua valendo sobre o ?api=',
+    urlsJanela.length > 0 && urlsJanela.every((u) => u.startsWith('http://127.0.0.1:8000/')));
+
+  // 9) Sem crypto.randomUUID, o id da sessão vem de getRandomValues e nunca de Math.random
+  const semUuid = paginaCom('', {});
+  semUuid.sandbox.crypto = { getRandomValues: (v) => webcrypto.getRandomValues(v) };
+  const randomOriginal = Math.random;
+  Math.random = () => { throw new Error('Math.random não deveria ser usado'); };
+  try {
+    executarApp(semUuid.sandbox);
+    await new Promise((r) => setTimeout(r, 30));
+    semUuid.raiz.procurar((n) => n.tagName === 'INPUT')[0].value = 'preciso de artigos sobre clareamento dental';
+    semUuid.raiz.procurar((n) => n.tagName === 'FORM')[0].disparar('submit');
+    await new Promise((r) => setTimeout(r, 40));
+  } finally {
+    Math.random = randomOriginal;
+  }
+  const pedidoSemUuid = semUuid.chamadas.find((c) => c.url.endsWith('/chat'));
+  const sessaoSemUuid = pedidoSemUuid ? JSON.parse(pedidoSemUuid.opcoes.body).sessao : '';
+  conferir('sessão sem randomUUID vem de getRandomValues', /^sessao-[0-9a-f]{32}$/.test(sessaoSemUuid), sessaoSemUuid);
 
   console.log(falhas ? `\n${falhas} verificação(ões) falharam` : '\nInterface verificada: chat, respostas, traço e abstenção');
   process.exit(falhas ? 1 : 0);

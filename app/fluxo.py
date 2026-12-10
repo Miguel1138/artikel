@@ -255,7 +255,7 @@ def _tema(mensagem: str, limite: int = 80) -> str:
     return tema if len(tema) <= limite else tema[:limite].rsplit(" ", 1)[0] + "…"
 
 
-_SOBRE = re.compile(r".*\bsobre\s+(.+)$", re.I | re.S)
+_SOBRE = re.compile(r"\bsobre\s+", re.I)
 
 
 def _assunto(mensagem: str) -> str | None:
@@ -263,9 +263,9 @@ def _assunto(mensagem: str) -> str | None:
     curta inteira ("bactérias resistentes a antibióticos"). Pergunta longa sem "sobre" fica
     sem aspas: repetir a frase toda soa como eco, não como pergunta."""
     texto = mensagem.strip().rstrip("?!.: ")
-    m = _SOBRE.match(texto)
-    if m:
-        return _tema(m.group(1))
+    partes = _SOBRE.split(texto)
+    if len(partes) > 1 and partes[-1]:
+        return _tema(partes[-1])
     if len(texto.split()) <= 6 and "?" not in mensagem:
         return _tema(texto)
     return None
