@@ -26,6 +26,17 @@ PERGUNTAS = [
 DEPOIS_DA_BUSCA = "referência ABNT do segundo artigo"
 
 
+def base_da_porta(texto: str) -> str:
+    """http://127.0.0.1:<porta>, com a porta validada. A URL é montada só com o número."""
+    try:
+        porta = int(texto)
+    except ValueError:
+        raise SystemExit(f"Porta inválida: {texto!r} (use um número entre 1 e 65535)")
+    if not 1 <= porta <= 65535:
+        raise SystemExit(f"Porta fora da faixa 1..65535: {porta}")
+    return f"http://127.0.0.1:{porta}"
+
+
 def chamar(base, caminho, dados=None):
     req = urllib.request.Request(
         base + caminho,
@@ -39,7 +50,7 @@ def chamar(base, caminho, dados=None):
 
 def main():
     porta = sys.argv[1] if len(sys.argv) > 1 else "8000"
-    base = f"http://127.0.0.1:{porta}"
+    base = base_da_porta(porta)
 
     try:
         saude = chamar(base, "/saude")

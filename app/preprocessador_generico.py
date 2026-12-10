@@ -21,6 +21,7 @@ vetorizador (`preprocessor=pre`), ela é gravada junto com o modelo.
 """
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -64,7 +65,7 @@ def _nao_alfanumerico(minusculas: bool, acentos_removidos: bool, numeros: bool) 
 
 
 def _vazio(texto) -> bool:
-    return texto is None or (isinstance(texto, float) and texto != texto)  # None ou NaN
+    return texto is None or (isinstance(texto, float) and math.isnan(texto))  # None ou NaN
 
 
 @dataclass(frozen=True)

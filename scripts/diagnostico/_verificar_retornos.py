@@ -7,6 +7,7 @@ Uso: python scripts/diagnostico/_verificar_retornos.py [http://127.0.0.1:8000]
 import json
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 DEVE_RECOMENDAR = [
@@ -29,6 +30,24 @@ NAO_DEVE_RECOMENDAR = [
     "preciso de artigos sobre astrofísica de neutrinos",
 ]
 
+# Só estes esquemas e hosts de loopback passam. A URL final é montada com estas constantes.
+ESQUEMAS_PERMITIDOS = {"http": "http", "https": "https"}
+HOSTS_LOOPBACK = {"127.0.0.1": "127.0.0.1", "localhost": "localhost", "::1": "[::1]"}
+
+
+def base_segura(texto: str) -> str:
+    """URL base da API, aceita só com esquema http/https, host de loopback e porta válida.
+    A URL devolvida é reconstruída a partir das constantes e da porta como número."""
+    try:
+        url = urllib.parse.urlsplit(texto)
+        porta = url.port
+    except ValueError:
+        raise SystemExit(f"URL inválida: {texto!r}")
+    if (url.scheme not in ESQUEMAS_PERMITIDOS or url.hostname not in HOSTS_LOOPBACK
+            or porta is None or not 1 <= porta <= 65535):
+        raise SystemExit(f"Use http(s) com 127.0.0.1, localhost ou [::1] e porta: {texto!r}")
+    return f"{ESQUEMAS_PERMITIDOS[url.scheme]}://{HOSTS_LOOPBACK[url.hostname]}:{porta}"
+
 
 def chamar(base, caminho, dados=None):
     # `dados is not None` e não `if dados`: um corpo vazio ({}) é falsy e a limpeza de
@@ -45,7 +64,7 @@ def chamar(base, caminho, dados=None):
 
 
 def main() -> None:
-    base = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
+    base = base_segura(sys.argv[1]) if len(sys.argv) > 1 else "http://127.0.0.1:8000"
     try:
         chamar(base, "/saude")
     except urllib.error.URLError as exc:

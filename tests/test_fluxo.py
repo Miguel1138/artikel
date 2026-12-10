@@ -213,3 +213,18 @@ def test_termos_do_traco_e_limiar_registrados(ambiente):
     assert r.traco.limiar_score is not None
     assert r.traco.score_maximo is not None
     assert r.traco.n_candidatos >= 1
+
+
+# ------------------------------------------------------------------ _assunto (caracterização)
+@pytest.mark.parametrize("mensagem, esperado", [
+    ("quero artigos sobre dengue e sobre zika", "zika"),
+    ("Sobre vacinas", "vacinas"),
+    ("artigos sobre dengue?", "dengue"),
+    ("sobremesa", "sobremesa"),
+    ("bactérias resistentes a antibióticos", "bactérias resistentes a antibióticos"),
+    ("quero falar sobre", "quero falar sobre"),
+    ("me explique com detalhes o que é a doença do trabalho", None),
+    ("me explique com detalhes o que é a doença sobre", None),
+])
+def test_assunto_caracterizacao(mensagem, esperado):
+    assert fluxo._assunto(mensagem) == esperado

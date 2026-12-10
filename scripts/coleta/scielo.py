@@ -30,7 +30,7 @@ from comum import (get_json, ler_raw, limpar_texto, normalizar_doi, normalizar_i
                    normalizar_licenca, novo_registro, salvar_raw, wos_da_area)
 from config_coleta import ANO_FIM, ANO_INICIO, MAX_ARTIGOS_POR_PERIODICO
 
-BASE = "http://articlemeta.scielo.org/api/v1"
+BASE = "https://articlemeta.scielo.org/api/v1"
 COLECAO = "scl"
 LOTE = 100
 
