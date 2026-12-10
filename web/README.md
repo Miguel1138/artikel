@@ -20,6 +20,10 @@ python -m http.server 5173 --directory web
 # abra http://127.0.0.1:5173/?api=http://127.0.0.1:8000
 ```
 
+O parâmetro `?api=` só é aceito se for `http(s)` da mesma origem da página ou de `127.0.0.1`,
+`localhost` ou `[::1]`. Outro valor é ignorado e a interface usa a origem da página. Se
+`window.ARTIKEL_API` estiver definido, ele tem precedência sobre o `?api=`.
+
 ## Arquivos
 
 | Arquivo | Papel |
