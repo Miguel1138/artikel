@@ -1,0 +1,427 @@
+{
+  "areas": {
+    "computacao": {
+      "fontes": [
+        "crossref",
+        "scielo",
+        "doaj"
+      ],
+      "sementes": [
+        {
+          "pt": "aprendizado de máquina saúde",
+          "en": "machine learning health"
+        },
+        {
+          "pt": "processamento de linguagem natural",
+          "en": "natural language processing"
+        },
+        {
+          "pt": "segurança da informação",
+          "en": "information security"
+        },
+        {
+          "pt": "engenharia de software",
+          "en": "software engineering"
+        },
+        {
+          "pt": "inteligência artificial",
+          "en": "artificial intelligence"
+        },
+        {
+          "pt": "visão computacional",
+          "en": "computer vision"
+        },
+        {
+          "pt": "internet das coisas",
+          "en": "internet of things"
+        },
+        {
+          "pt": "mineração de dados",
+          "en": "data mining"
+        }
+      ],
+      "lcc": [
+        "QA75",
+        "QA76",
+        "R858"
+      ],
+      "wos": [
+        "COMPUTER SCIENCE"
+      ],
+      "doaj_artigos": [
+        {
+          "termo": "machine learning",
+          "assunto": "Electronic computers. Computer science"
+        },
+        {
+          "termo": "artificial intelligence",
+          "assunto": "Electronic computers. Computer science"
+        },
+        {
+          "termo": "natural language processing",
+          "assunto": "Electronic computers. Computer science"
+        },
+        {
+          "termo": "information security",
+          "assunto": "Electronic computers. Computer science"
+        },
+        {
+          "termo": "software engineering",
+          "assunto": "Electronic computers. Computer science"
+        },
+        {
+          "termo": "computer vision",
+          "assunto": "Electronic computers. Computer science"
+        },
+        {
+          "termo": "internet of things",
+          "assunto": "Electronic computers. Computer science"
+        },
+        {
+          "termo": "data mining",
+          "assunto": "Electronic computers. Computer science"
+        },
+        {
+          "termo": "deep learning",
+          "assunto": "Electronic computers. Computer science"
+        }
+      ],
+      "pistas": [
+        "computacao",
+        "software",
+        "algoritmo",
+        "machine learning",
+        "aprendizado de maquina",
+        "inteligencia artificial",
+        "dados",
+        "programacao",
+        "rede neural",
+        "seguranca da informacao"
+      ]
+    },
+    "odontologia": {
+      "fontes": [
+        "crossref",
+        "scielo",
+        "europepmc"
+      ],
+      "sementes": [
+        {
+          "pt": "clareamento dental",
+          "en": "tooth whitening"
+        },
+        {
+          "pt": "cárie infantil",
+          "en": "early childhood caries"
+        },
+        {
+          "pt": "doença periodontal",
+          "en": "periodontal disease"
+        },
+        {
+          "pt": "implantes dentários",
+          "en": "dental implants"
+        },
+        {
+          "pt": "ortodontia",
+          "en": "orthodontics"
+        },
+        {
+          "pt": "endodontia",
+          "en": "endodontics"
+        },
+        {
+          "pt": "câncer bucal",
+          "en": "oral cancer"
+        },
+        {
+          "pt": "saúde bucal",
+          "en": "oral health"
+        }
+      ],
+      "lcc": [
+        "RK"
+      ],
+      "wos": [
+        "DENTISTRY"
+      ],
+      "pistas": [
+        "odontologia",
+        "dental",
+        "dente",
+        "carie",
+        "periodontal",
+        "clareamento",
+        "implante",
+        "bucal",
+        "flúor",
+        "fluor"
+      ]
+    },
+    "psicologia": {
+      "fontes": [
+        "crossref",
+        "scielo",
+        "europepmc"
+      ],
+      "sementes": [
+        {
+          "pt": "ansiedade universitários",
+          "en": "anxiety university students"
+        },
+        {
+          "pt": "depressão",
+          "en": "depression"
+        },
+        {
+          "pt": "saúde mental trabalho",
+          "en": "workplace mental health"
+        },
+        {
+          "pt": "desenvolvimento infantil",
+          "en": "child development"
+        },
+        {
+          "pt": "autismo",
+          "en": "autism"
+        },
+        {
+          "pt": "terapia cognitivo-comportamental",
+          "en": "cognitive behavioral therapy"
+        },
+        {
+          "pt": "trauma psicológico",
+          "en": "psychological trauma"
+        },
+        {
+          "pt": "violência doméstica",
+          "en": "domestic violence"
+        }
+      ],
+      "lcc": [
+        "BF"
+      ],
+      "wos": [
+        "PSYCHOLOGY"
+      ],
+      "pistas": [
+        "psicologia",
+        "ansiedade",
+        "depressao",
+        "mental",
+        "burnout",
+        "universitarios",
+        "terapia",
+        "comportamento",
+        "autismo",
+        "trauma"
+      ]
+    },
+    "medicina": {
+      "fontes": [
+        "crossref",
+        "scielo",
+        "europepmc"
+      ],
+      "sementes": [
+        {
+          "pt": "hipertensão arterial",
+          "en": "hypertension"
+        },
+        {
+          "pt": "diabetes mellitus",
+          "en": "diabetes mellitus"
+        },
+        {
+          "pt": "câncer de mama",
+          "en": "breast cancer"
+        },
+        {
+          "pt": "covid-19",
+          "en": "covid-19"
+        },
+        {
+          "pt": "doenças cardiovasculares",
+          "en": "cardiovascular disease"
+        },
+        {
+          "pt": "obesidade",
+          "en": "obesity"
+        },
+        {
+          "pt": "tuberculose",
+          "en": "tuberculosis"
+        },
+        {
+          "pt": "dengue",
+          "en": "dengue"
+        }
+      ],
+      "lcc": [
+        "R"
+      ],
+      "wos": [
+        "MEDICINE",
+        "PUBLIC, ENVIRONMENTAL",
+        "PEDIATRICS",
+        "SURGERY",
+        "CARDIAC",
+        "ONCOLOGY",
+        "INFECTIOUS DISEASES",
+        "OBSTETRICS",
+        "ENDOCRINOLOGY",
+        "CLINICAL NEUROLOGY",
+        "PSYCHIATRY",
+        "HEALTH CARE SCIENCES",
+        "GASTROENTEROLOGY",
+        "UROLOGY",
+        "OPHTHALMOLOGY",
+        "ORTHOPEDICS",
+        "DERMATOLOGY",
+        "RESPIRATORY",
+        "RHEUMATOLOGY",
+        "HEMATOLOGY",
+        "PATHOLOGY",
+        "RADIOLOGY",
+        "GERIATRICS",
+        "OTORHINOLARYNGOLOGY",
+        "ANESTHESIOLOGY",
+        "TROPICAL"
+      ],
+      "lcc_exclui": [
+        "RK",
+        "R858"
+      ],
+      "wos_exclui": [
+        "DENTISTRY",
+        "PLANT",
+        "VETERINARY"
+      ],
+      "pistas": [
+        "medicina",
+        "medico",
+        "hipertensao",
+        "diabetes",
+        "cancer de mama",
+        "covid",
+        "cardiovascular",
+        "obesidade",
+        "tuberculose",
+        "dengue",
+        "epidemiologia",
+        "cardiologia",
+        "oncologia"
+      ]
+    },
+    "biologia": {
+      "fontes": [
+        "crossref",
+        "scielo",
+        "europepmc"
+      ],
+      "sementes": [
+        {
+          "pt": "biodiversidade",
+          "en": "biodiversity"
+        },
+        {
+          "pt": "ecologia",
+          "en": "ecology"
+        },
+        {
+          "pt": "genética de populações",
+          "en": "population genetics"
+        },
+        {
+          "pt": "microbiota",
+          "en": "microbiota"
+        },
+        {
+          "pt": "resistência antimicrobiana",
+          "en": "antimicrobial resistance"
+        },
+        {
+          "pt": "ecossistemas marinhos",
+          "en": "marine ecosystems"
+        },
+        {
+          "pt": "evolução",
+          "en": "evolution"
+        },
+        {
+          "pt": "plantas medicinais",
+          "en": "medicinal plants"
+        }
+      ],
+      "lcc": [
+        "QH",
+        "QK",
+        "QL",
+        "QM",
+        "QP",
+        "QR"
+      ],
+      "wos": [
+        "BIOLOGY",
+        "ECOLOGY",
+        "ZOOLOGY",
+        "PLANT SCIENCES",
+        "GENETICS",
+        "BIODIVERSITY",
+        "ENTOMOLOGY",
+        "EVOLUTIONARY",
+        "BIOCHEMISTRY",
+        "PARASITOLOGY",
+        "MYCOLOGY"
+      ],
+      "pistas": [
+        "biologia",
+        "biodiversidade",
+        "ecologia",
+        "especies",
+        "genetica",
+        "evolucao",
+        "microbiota",
+        "bacteria",
+        "marinho",
+        "marinha",
+        "plantas",
+        "fauna",
+        "flora",
+        "antimicrobiana"
+      ]
+    }
+  },
+  "cursos": [
+    {"id": "pedagogia", "nome": "Pedagogia", "confianca": "alta", "area": null},
+    {"id": "administracao", "nome": "Administração", "confianca": "alta", "area": null},
+    {"id": "direito", "nome": "Direito", "confianca": "alta", "area": null},
+    {"id": "enfermagem", "nome": "Enfermagem", "confianca": "alta", "area": null},
+    {"id": "sistemas_de_informacao", "nome": "Sistemas de Informação", "confianca": "alta", "area": "computacao"},
+    {"id": "psicologia", "nome": "Psicologia", "confianca": "alta", "area": "psicologia"},
+    {"id": "ciencias_contabeis", "nome": "Ciências Contábeis", "confianca": "alta", "area": null},
+    {"id": "educacao_fisica", "nome": "Educação Física", "confianca": "alta", "area": null},
+    {"id": "medicina", "nome": "Medicina", "confianca": "alta", "area": "medicina"},
+    {"id": "fisioterapia", "nome": "Fisioterapia", "confianca": "alta", "area": null},
+    {"id": "odontologia", "nome": "Odontologia", "confianca": "media", "area": "odontologia"},
+    {"id": "medicina_veterinaria", "nome": "Medicina Veterinária", "confianca": "media", "area": null},
+    {"id": "biomedicina", "nome": "Biomedicina", "confianca": "media", "area": null},
+    {"id": "agronomia", "nome": "Agronomia", "confianca": "media", "area": null},
+    {"id": "engenharia_civil", "nome": "Engenharia Civil", "confianca": "media", "area": null},
+    {"id": "ciencias_biologicas", "nome": "Ciências Biológicas", "confianca": "media", "area": "biologia"},
+    {"id": "ciencia_da_computacao", "nome": "Ciência da Computação", "confianca": "media", "area": "computacao"},
+    {"id": "arquitetura", "nome": "Arquitetura", "confianca": "media", "area": null},
+    {"id": "farmacia", "nome": "Farmácia", "confianca": "media", "area": null},
+    {"id": "gestao_de_pessoas", "nome": "Gestão de Pessoas", "confianca": "media", "area": null},
+    {"id": "logistica", "nome": "Logística", "confianca": "media", "area": null},
+    {"id": "analise_e_desenvolvimento_de_sistemas", "nome": "Análise e Desenvolvimento de Sistemas", "confianca": "baixa", "area": "computacao"},
+    {"id": "engenharia_de_producao", "nome": "Engenharia de Produção", "confianca": "baixa", "area": null},
+    {"id": "engenharia_mecanica", "nome": "Engenharia Mecânica", "confianca": "baixa", "area": null},
+    {"id": "engenharia_eletrica", "nome": "Engenharia Elétrica", "confianca": "baixa", "area": null},
+    {"id": "matematica", "nome": "Matemática", "confianca": "baixa", "area": null},
+    {"id": "quimica", "nome": "Química", "confianca": "baixa", "area": null},
+    {"id": "geografia", "nome": "Geografia", "confianca": "baixa", "area": null},
+    {"id": "nutricao", "nome": "Nutrição", "confianca": "baixa", "area": null},
+    {"id": "historia", "nome": "História", "confianca": "baixa", "area": null}
+  ]
+}

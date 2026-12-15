@@ -21,6 +21,7 @@ import glossario
 from preprocessamento import STOPWORDS as STOPWORDS_PP, sem_acento as sem_acento_pp
 from config import (
     ARQ_BASE,
+    ARQ_CURSOS,
     ARQ_PERIODICOS,
     BONUS_ANO_RECENTE,
     BONUS_INDEXACAO,
@@ -211,23 +212,12 @@ CONCEITOS: tuple[tuple[str, ...], ...] = (
 )
 
 
-# Palavras que revelam a área da pergunta (sem acento, minúsculas).
+# Palavras que revelam a área da pergunta (sem acento, minúsculas), vindas do cadastro de
+# cursos. Empate fica com a área que vem antes: por isso Medicina não tem "doenca" nem
+# "cancer" soltos ("doença periodontal" e "câncer bucal" são de Odontologia).
 PISTAS_AREA = {
-    "computacao": ("computacao", "software", "algoritmo", "machine learning",
-                   "aprendizado de maquina", "inteligencia artificial", "dados",
-                   "programacao", "rede neural", "seguranca da informacao"),
-    "odontologia": ("odontologia", "dental", "dente", "carie", "periodontal",
-                    "clareamento", "implante", "bucal", "flúor", "fluor"),
-    "psicologia": ("psicologia", "ansiedade", "depressao", "mental", "burnout",
-                   "universitarios", "terapia", "comportamento", "autismo", "trauma"),
-    # Sem "doenca" e sem "cancer" soltos: "doença periodontal" e "câncer bucal" são de
-    # Odontologia, e empate fica com a área que vem antes neste dicionário.
-    "medicina": ("medicina", "medico", "hipertensao", "diabetes", "cancer de mama",
-                 "covid", "cardiovascular", "obesidade", "tuberculose", "dengue",
-                 "epidemiologia", "cardiologia", "oncologia"),
-    "biologia": ("biologia", "biodiversidade", "ecologia", "especies", "genetica",
-                 "evolucao", "microbiota", "bacteria", "marinho", "marinha",
-                 "plantas", "fauna", "flora", "antimicrobiana"),
+    area: tuple(dados["pistas"])
+    for area, dados in json.loads(ARQ_CURSOS.read_text(encoding="utf-8"))["areas"].items()
 }
 
 
