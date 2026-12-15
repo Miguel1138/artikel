@@ -6,6 +6,9 @@ Chatbot acadêmico que recomenda **artigos científicos de uma base curada** e s
 quando não há registro confiável. Projeto da disciplina de Inteligência Artificial (A3
 Projeto Integrador, 40 pontos), de 10/10 a 05/12/2026.
 
+> **Expansão (branch `expansao`):** o projeto passa a prever respostas geradas por um modelo
+> local, com fontes. As regras "sem LLM" descritas abaixo valem para a versão entregue na A3.
+
 - Sem LLM e sem serviço de IA pronto: o classificador de intenções e a recuperação são
   treinados/implementados pela equipe (requisito R3 do enunciado).
 - Toda resposta aponta para um registro real da base, com DOI ou link verificado.
@@ -157,7 +160,7 @@ ArticleMeta**, **Europe PMC**, **DOAJ** (indexação e assunto do periódico, e 
 artigos em Computação) e **NLM Catalog** (MEDLINE). Nenhuma exige chave de API; nada é
 consultado em tempo de conversa.
 
-Recorte: **2016–2026** (10 anos contados de 21/10/2026), idiomas **pt/en**, licenças
+Recorte: **de 2016 até o ano corrente** (a base versionada foi coletada em 2026), idiomas **pt/en**, licenças
 **CC-BY e CC0** (SA/NC/ND ficam de fora), **8 sementes por área**, cota de **75 artigos por
 semente** e **600 por área** (meta de ~3000), em Ciência da Computação, Odontologia,
 Psicologia, Medicina e Biologia. Crossref e Europe PMC não ordenam por data e a validação
@@ -174,10 +177,10 @@ Rodar uma área por vez (as saídas anteriores são preservadas):
 python scripts/coleta/pipeline.py --area odontologia
 ```
 
-> **Re-rodar é seguro.** Rodar de novo uma área **recoleta** essa área; se a recoleta não
-> trouxer nada, a versão anterior da área é mantida (com aviso no console) em vez de ser
-> apagada. O merge roda sem rede e tem teste de regressão em
-> `tests/test_pipeline_coleta.py`.
+> **Re-rodar é seguro.** A coleta **insere ou atualiza por DOI** e não remove artigos, então a
+> base pode passar da cota ao longo das execuções. O resultado de cada área sai em
+> `data/relatorio_coleta.md`, e o comando termina com código 1 se alguma área falhar. Testes em
+> `tests/test_pipeline_coleta.py` e `tests/test_coleta_incremental.py`.
 >
  > Para inspecionar o cache antes de rodar: `python scripts/diagnostico/_diag_cache.py`.
 

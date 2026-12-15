@@ -4,6 +4,7 @@ Tudo que é ajustável fica aqui (requisito R4: `fluxo.py` não decide nada por 
 própria). Os valores marcados com [Marco 3] são provisórios e devem ser revistos quando
 a avaliação do Marco 5 rodar.
 """
+from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -25,7 +26,12 @@ ARQ_CASOS = RAIZ / "tests" / "casos_teste.csv"
 # Recorte da base curada, espelhado de `scripts/coleta/config_coleta.py`. Fica duplicado de
 # propósito: a API não importa nada dos scripts de coleta (coleta isolada de app/, seção 8
 # do documento). Se o recorte mudar, mude nos dois lugares.
-ANO_INICIO, ANO_FIM = 2016, 2026   # 10 anos contados de 21/10/2026
+def ano_fim(hoje: date | None = None) -> int:
+    """Último ano do recorte: o ano corrente, para a coleta não envelhecer na virada do ano."""
+    return (hoje or date.today()).year
+
+
+ANO_INICIO, ANO_FIM = 2016, ano_fim()
 
 # --- Intenções ---------------------------------------------------------
 # A ordem define a legenda da matriz de confusão.
