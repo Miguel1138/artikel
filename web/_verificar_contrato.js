@@ -6,7 +6,25 @@
  *
  * Uso: node web/_verificar_contrato.js [http://127.0.0.1:8000]
  */
-const BASE = process.argv[2] || 'http://127.0.0.1:8000';
+const BASE_PADRAO = 'http://127.0.0.1:8000';
+// Só loopback em http(s). A URL é remontada a partir de constantes e da porta como número.
+const ESQUEMAS_PERMITIDOS = new Map([['http:', 'http'], ['https:', 'https']]);
+const HOSTS_LOOPBACK = new Map([['127.0.0.1', '127.0.0.1'], ['localhost', 'localhost'], ['[::1]', '[::1]']]);
+let BASE = BASE_PADRAO;
+
+// Tira caracteres de controle (CR, LF etc.) de textos vindos de fora antes de logar.
+const limpar = (texto) => String(texto).replace(/[\x00-\x1f\x7f]/g, '');
+
+function baseSegura(texto) {
+  let url;
+  try { url = new URL(texto); } catch (causa) { throw new Error('URL inválida: ' + limpar(texto)); }
+  const esquema = ESQUEMAS_PERMITIDOS.get(url.protocol);
+  const host = HOSTS_LOOPBACK.get(url.hostname);
+  if (!esquema || !host || !url.port) {
+    throw new Error('use http(s) com 127.0.0.1, localhost ou [::1] e porta');
+  }
+  return esquema + '://' + host + ':' + Number(url.port);
+}
 
 const PERGUNTAS = [
   'preciso de artigos sobre clareamento dental',
@@ -17,7 +35,7 @@ const PERGUNTAS = [
 let falhas = 0;
 const conferir = (rotulo, ok, detalhe = '') => {
   if (!ok) falhas += 1;
-  console.log((ok ? '  ok   ' : '  FALHA') + ' ' + rotulo + (detalhe ? ' — ' + detalhe : ''));
+  console.log(limpar((ok ? '  ok   ' : '  FALHA') + ' ' + rotulo + (detalhe ? ' — ' + detalhe : '')));
 };
 
 async function pegar(caminho, opcoes) {
@@ -28,6 +46,7 @@ async function pegar(caminho, opcoes) {
 }
 
 async function main() {
+  BASE = process.argv[2] ? baseSegura(process.argv[2]) : BASE_PADRAO;
   console.log('Contrato da API real em ' + BASE);
 
   const saude = await pegar('/saude');
@@ -93,7 +112,11 @@ async function main() {
   process.exit(falhas ? 1 : 0);
 }
 
-main().catch((causa) => {
-  console.error('erro na verificação:', causa.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((causa) => {
+    console.error('erro na verificação:', limpar(causa.message));
+    process.exit(1);
+  });
+}
+
+module.exports = { baseSegura, limpar };

@@ -151,4 +151,11 @@ def test_arquivo_nao_depende_do_restante_do_projeto():
     topo = {n.module.split(".")[0] if isinstance(n, ast.ImportFrom) else a.name.split(".")[0]
             for n in arvore.body if isinstance(n, (ast.Import, ast.ImportFrom))
             for a in (n.names if isinstance(n, ast.Import) else [n])}
-    assert topo <= {"__future__", "re", "unicodedata", "dataclasses", "functools", "typing"}
+    assert topo <= {"__future__", "math", "re", "unicodedata", "dataclasses", "functools", "typing"}
+
+
+@pytest.mark.parametrize("valor, esperado", [
+    (None, True), (float("nan"), True), (0.0, False), (0, False), ("", False), ("x", False),
+])
+def test_vazio(valor, esperado):
+    assert pg._vazio(valor) is esperado

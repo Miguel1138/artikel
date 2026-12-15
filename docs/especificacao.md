@@ -197,11 +197,12 @@ periódicos SciELO e depende mais do Crossref — foi exatamente o que a coleta 
 | `docs/` | `especificacao.md`, `avaliacao.md`, `contribuicoes.md`, `fluxograma.md`, `pendencias.md`, `fluxograma.png` (a gerar do Mermaid) |
 | `web/` | interface React (`index.html`, `app.jsx`, `estilo.css`, `README.md`) |
 
-**Dependências (`requirements.txt`):** `requests` (coleta); `xylose` (biblioteca oficial da
-coleção SciELO, usada em conferência manual — o cliente do projeto não depende dela);
+**Dependências (`requirements.txt`):** `requests` (coleta); `xylose` (opcional, comentado no
+arquivo: biblioteca oficial da coleção SciELO, usada em conferência manual — o cliente do
+projeto não depende dela);
 `scikit-learn`, `joblib`, `numpy`, `rank-bm25` (alternativa ao TF-IDF na recuperação);
-`fastapi`, `uvicorn`; `pytest`, `pandas`. A pendência "adicionar `xylose` ao
-`requirements.txt`" está resolvida.
+`fastapi`, `uvicorn`; `pytest`, `pandas`. A pendência sobre `xylose` está resolvida: ele é
+opcional e fica comentado no `requirements.txt`.
 
 ## 9. Avaliação
 
@@ -327,7 +328,7 @@ declarado.
 | # | Situação |
 |---|---|
 | 2 | Resolvido: `data/periodicos.json` guarda `indexacao`, `revisao` e `licenca` por periódico, e o relatório de coleta traz a licença por fonte |
-| 4 | Resolvido: `xylose` está em `requirements.txt` |
+| 4 | Resolvido: `xylose` é opcional e fica comentado em `requirements.txt` (só sdist, fora do `requirements.lock`) |
 | 5 | Resolvido por outro caminho: o `scielo.py` deixou de usar `xylose` e passou a ler o JSON bruto do ArticleMeta, com os códigos de campo mapeados no topo do arquivo — não há mais atributo de biblioteca para conferir contra a coleção do Insomnia |
 | 6 | Resolvido: o filtro de período usa `publication_date` (campo `v65`) do artigo, não `from`/`until` |
 | 7 | Resolvido: `data/intents.csv` (39–40 frases por intenção, dentro da faixa de 20–40) e `data/faq_busca.json` (12 entradas) |

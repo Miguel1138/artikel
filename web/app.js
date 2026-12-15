@@ -10,8 +10,22 @@
 // Mesma origem por padrão: a API serve esta pasta em `/`. Para rodar a interface num
 // servidor separado, defina `window.ARTIKEL_API` antes de carregar este arquivo (ou passe
 // ?api=http://127.0.0.1:8000 na URL).
+// `?api=` só vale se for a mesma origem da página ou um host de loopback em http(s). A URL
+// usada é remontada (esquema, host e porta), nunca a string crua recebida pela URL.
+const ESQUEMAS_API = new Map([['http:', 'http'], ['https:', 'https']]);
+const HOSTS_LOOPBACK = new Map([['127.0.0.1', '127.0.0.1'], ['localhost', 'localhost'], ['[::1]', '[::1]']]);
+function apiDoParametro(valor) {
+  let url;
+  try { url = new URL(valor); } catch (causa) { return null; }
+  if (url.origin === location.origin) return location.origin;
+  const esquema = ESQUEMAS_API.get(url.protocol);
+  const host = HOSTS_LOOPBACK.get(url.hostname);
+  if (!esquema || !host) return null;
+  const porta = url.port || (esquema === 'https' ? '443' : '80');
+  return esquema + '://' + host + ':' + Number(porta);
+}
 const parametroApi = new URLSearchParams(location.search).get('api');
-const API = window.ARTIKEL_API || parametroApi || location.origin;
+const API = window.ARTIKEL_API || (parametroApi && apiDoParametro(parametroApi)) || location.origin;
 
 const EXEMPLOS = [
   'Preciso de artigos sobre aprendizado de máquina na saúde',
@@ -29,8 +43,11 @@ const ROTULO_TIPO = {
   esclarecimento: 'Pergunta de esclarecimento',
 };
 
+const hexAleatorio = (bytes) => Array.from(crypto.getRandomValues(new Uint8Array(bytes)),
+  (b) => b.toString(16).padStart(2, '0')).join('');
+
 const estado = {
-  sessao: (crypto.randomUUID && crypto.randomUUID()) || 'sessao-' + Math.random().toString(36).slice(2),
+  sessao: (crypto.randomUUID && crypto.randomUUID()) || 'sessao-' + hexAleatorio(16),
   saude: null,
   erroSaude: null,
   turnos: [],
@@ -262,14 +279,14 @@ function desenhar() {
     type: 'text',
     placeholder: 'Pergunte sobre artigos, fontes, ABNT ou busca acadêmica',
     autofocus: 'autofocus',
-    onkeydown: (evento) => { if (evento.key === 'Enter') enviar(evento.target.value); },
+    onkeydown: (evento) => { if (evento.key === 'Enter') void enviar(evento.target.value); },
   });
   entrada.value = estado.rascunho;   // preserva o que estava digitado ao redesenhar
   entrada.addEventListener('input', (evento) => { estado.rascunho = evento.target.value; });
   if (estado.ocupado) entrada.setAttribute('disabled', 'disabled');
 
   const rodape = el('footer', { classe: 'pergunta-fixa' }, [
-    el('form', { onsubmit: (evento) => { evento.preventDefault(); enviar(entrada.value); } }, [
+    el('form', { onsubmit: (evento) => { evento.preventDefault(); void enviar(entrada.value); } }, [
       entrada,
       el('button', {
         type: 'submit',
@@ -332,4 +349,4 @@ async function iniciar() {
   desenhar();
 }
 
-iniciar();
+iniciar().catch((causa) => console.error(causa));
