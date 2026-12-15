@@ -30,6 +30,7 @@ MAX_ARTIGOS_POR_PERIODICO = 300   # SciELO: limita requisições por periódico
 # apontar para a mesma. Para incluir um curso, edite só o JSON (formato em docs/cursos.md).
 # A ordem das áreas importa: artigo achado por duas sementes fica com a primeira.
 ARQ_CURSOS = RAIZ / "data" / "cursos.json"
+ARQ_BANCO = RAIZ / "data" / "artikel.db"      # gerado por banco.py, fora do git
 FONTES_VALIDAS = {"crossref", "scielo", "europepmc", "doaj"}
 
 

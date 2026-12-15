@@ -3,6 +3,7 @@
 
 # --- Coleta (scripts/coleta) -------------------------------------------
 requests>=2.34.2
+sqlite-vec>=0.1.9     # banco local com busca vetorial (scripts/coleta/banco.py)
 
 # --- IA: classificador e recuperação -----------------------------------
 scikit-learn>=1.9.1

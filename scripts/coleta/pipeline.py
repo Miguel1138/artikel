@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 
 import requests
 
+import banco
 import crossref
 import doaj
 import europepmc
@@ -374,6 +375,8 @@ def carregar(artigos, periodicos, funil, arquivos=None, resumo=None):
                               encoding="utf-8")
     arq_relatorio.write_text(relatorio(base, funil, resumo), encoding="utf-8")
     print(f"{len(base)} artigos e {len(periodicos)} periódicos gravados.")
+    if arquivos is None or arquivos[0] == ARQ_BASE:   # teste não toca no banco
+        print(f"{banco.sincronizar()} artigos no banco.")
 
 
 def base_da_area(regs, areas):

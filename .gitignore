@@ -18,6 +18,9 @@ data/raw/
 !data/raw/scielo/periodicos_odontologia.json
 !data/raw/scielo/periodicos_psicologia.json
 
+# Banco local: gerado por scripts/coleta/banco.py a partir de data/*.json
+data/*.db
+
 # Saídas locais de avaliação
 *.log
 
